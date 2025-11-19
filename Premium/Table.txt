@@ -1,0 +1,15 @@
+﻿tblOccupation
+
+OccupationId  INT PRIMARY KEY,
+OccupationName  NVARCHAR(100) NOT NULL,
+Rating  INT NOT NULL
+
+
+tblOccupationRating
+
+OccupationRatingId  INT PRIMARY KEY,
+OccupationId  INT FOREIGN KEY REFERENCES tblOccupation(OccupationId),
+RatingFactor  DECIMAL(5,2) NOT NULL,
+
+
+

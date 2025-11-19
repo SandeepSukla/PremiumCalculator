@@ -1,0 +1,91 @@
+﻿@model PremiumModel
+
+
+@{
+    ViewData["Title"] = "PremiumCalculator";
+}
+
+<h1>PremiumCalculator</h1>
+
+<div id="result">
+    @if (ViewBag.Result != null)
+    {
+        <div class="alert alert-success">@ViewBag.Result</div>
+    }
+</div>
+
+<h4>Premium</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Calculate" method="post" id="premiumForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="name" class="control-label"></label>
+                <input asp-for="name" class="form-control" />
+                <span asp-validation-for="name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="age" class="control-label"></label>
+                <input asp-for="age" class="form-control" />
+                <span asp-validation-for="age" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="dob" class="control-label"></label>
+                <input asp-for="dob" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")"  min="@DateTime.Today.AddYears(-120).ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="dob" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="usual_occupation" class="control-label"></label>
+                <select asp-for="usual_occupation" asp-items="ViewBag.Occupations" class="form-control">
+                    <option value="">-- Select occupation --</option>
+                </select>
+               <span asp-validation-for="usual_occupation" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="death_sum_insured" class="control-label"></label>
+                <input asp-for="death_sum_insured" class="form-control" />
+                <span asp-validation-for="death_sum_insured" class="text-danger"></span>
+            </div>
+            <div class="form-group" >
+                <button type="submit"  class="btn btn-primary" >Calculate</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('premiumForm');
+            const occupation = document.getElementById('usualOccupation');
+            const resultDiv = document.getElementById('result');
+
+            if (!form || !occupation) return;
+
+            occupation.addEventListener('change', async function () {                
+                const data = new FormData(form);
+
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: data,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {                 
+                    resultDiv.innerHTML = '<div class="alert alert-danger">Failed to calculate</div>';
+                    return;
+                }
+
+                const json = await response.json();
+                resultDiv.innerHTML = '<div class="alert alert-success">Calculated premium: ' + json.premium + '</div>';
+            });
+        })();
+    </script>
+}
+
+
